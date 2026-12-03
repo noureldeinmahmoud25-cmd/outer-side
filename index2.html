@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تتبع الموقع</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            max-width: 400px;
+            margin: auto;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #status {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        .location-info {
+            margin-top: 15px;
+            text-align: left;
+            direction: ltr;
+            font-size: 14px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>مشاركة موقعك</h2>
+        <p>اضغط الزر أدناه لمشاركة موقعك الحالي.</p>
+        
+        <button onclick="shareLocation()">شارك موقعي الآن</button>
+        
+        <div id="status"></div>
+        
+        <!-- هنا سيتم عرض المعلومات -->
+        <div id="location-details" class="location-info" style="display:none;">
+            <p><strong>العرض (Latitude):</strong> <span id="lat"></span></p>
+            <p><strong>الطول (Longitude):</strong> <span id="lng"></span></p>
+            <p><strong>الدقة:</strong> <span id="accuracy"></span> متر</p>
+        </div>
+    </div>
+
+    <script>
+        function shareLocation() {
+            const status = document.getElementById('status');
+            const locationDetails = document.getElementById('location-details');
+            
+            // التحقق من دعم المتصفح
+            if (!navigator.geolocation) {
+                status.innerHTML = "المتصفح لا يدعم تحديد الموقع.";
+                return;
+            }
+
+            status.innerHTML = "جاري طلب الإذن...";
+
+            navigator.geolocation.getCurrentPosition(
+                // في حالة النجاح
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const accuracy = position.coords.accuracy;
+
+                    // عرض البيانات في الصفحة
+                    document.getElementById('lat').innerText = lat;
+                    document.getElementById('lng').innerText = lng;
+                    document.getElementById('accuracy').innerText = Math.round(accuracy);
+                    
+                    locationDetails.style.display = 'block';
+                    status.innerHTML = "تم جلب الموقع بنجاح!";
+                    
+                    // اختياري: يمكنك هنا إرسال البيانات إلى خادمك عبر fetch()
+                    // sendToServer(lat, lng);
+                },
+                // في حالة الخطأ
+                (error) => {
+                    let errorMsg = "";
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg = "تم رفض الإذن. يرجى السماح بالوصول من إعدادات المتصفح.";
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg = "معلومات الموقع غير متاحة.";
+                            break;
+                        case error.TIMEOUT:
+                            errorMsg = "انتهت مهلة طلب الموقع.";
+                            break;
+                        default:
+                            errorMsg = "حدث خطأ غير معروف.";
+                    }
+                    status.innerHTML = "<span style='color:red'>" + errorMsg + "</span>";
+                },
+                {
+                    enableHighAccuracy: true, // طلب دقة عالية
+                    timeout: 5000,
+                    maximumAge: 0
+                }
+            );
+        }
+    </script>
+
+</body>
+</html>
